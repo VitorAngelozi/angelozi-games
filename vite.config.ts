@@ -18,8 +18,8 @@ export default defineConfig({
         description: 'Jogos para jogar em turma com um celular só.',
         lang: 'pt-BR',
         display: 'standalone',
-        background_color: '#0f3a3c',
-        theme_color: '#0f3a3c',
+        background_color: '#ffd000',
+        theme_color: '#ffd000',
         icons: [
           { src: 'icone-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icone-512.png', sizes: '512x512', type: 'image/png' },

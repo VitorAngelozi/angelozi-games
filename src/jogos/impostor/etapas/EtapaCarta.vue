@@ -1,47 +1,137 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import Carta from '../../../componentes/Carta.vue'
+import Letreiro from '../../../componentes/Letreiro.vue'
+import Olho from '../../../componentes/Olho.vue'
 import { cartaDoJogador, type Rodada } from '../regras'
 
 const { rodada, vez } = defineProps<{ rodada: Rodada; vez: number }>()
 defineEmits<{ esconder: [] }>()
 
-const aberta = ref(false)
+const aberto = ref(false)
 const secreta = computed(() => cartaDoJogador(rodada, vez))
-
-/** A maior palavra precisa caber na largura da carta sem quebrar no meio. */
-const tamanho = computed(() => {
-  const maior = Math.max(...secreta.value.principal.split(/[\s-]/).map((p) => p.length))
-  return `${Math.min(16, 128 / maior)}cqw`
-})
 </script>
 
 <template>
-  <section class="etapa text-center">
-    <div class="grid content-center justify-items-center gap-6">
-      <h1 tabindex="-1" class="text-3xl wrap-anywhere">{{ rodada.jogadores[vez] }}</h1>
+  <section class="etapa overflow-x-clip text-center">
+    <div class="grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] px-margem">
+      <h1 tabindex="-1" class="nome"><Letreiro :texto="rodada.jogadores[vez]!" :estica="1" /></h1>
       <button
         type="button"
-        class="w-[min(19rem,calc((100dvh-17rem)*5/7))] min-w-48 rounded-3xl"
-        :disabled="aberta"
-        :aria-label="aberta ? undefined : 'Virar a carta'"
-        @click="aberta = true"
+        class="espia"
+        :disabled="aberto"
+        :aria-label="aberto ? undefined : 'Virar a carta'"
+        @click="aberto = true"
       >
-        <Carta :aberta>
-          <!-- mesmo desenho para todos: nada aqui pode denunciar o impostor de longe -->
-          <span class="grid size-full grid-rows-[1fr_auto_1fr] p-[9cqw]" data-carta-secreta>
-            <span class="self-end pb-[5cqw] text-[6.4cqw] text-tinta-fraca">{{ secreta.rotulo }}</span>
-            <span class="font-titulo leading-[1.08]" :style="{ fontSize: tamanho }">{{ secreta.principal }}</span>
-            <span class="pt-[6cqw] text-[5.8cqw] leading-snug">
+        <Olho :aberto>
+          <!--
+            Mesmo desenho para todos: nada aqui pode denunciar o impostor de longe.
+            Por isso a palavra, curta ou comprida, ocupa sempre o mesmo retângulo.
+          -->
+          <span class="segredo" data-carta-secreta>
+            <span class="rotulo">{{ secreta.rotulo }}</span>
+            <Letreiro class="palavra" :texto="secreta.principal" :aperto="0" :estica="Infinity" caixa-fixa />
+            <span class="detalhes">
               <span v-for="linha in secreta.detalhes" :key="linha" class="block">{{ linha }}</span>
             </span>
           </span>
-        </Carta>
+        </Olho>
       </button>
-      <p class="min-h-7 text-papel/85">{{ aberta ? '' : 'Só você pode olhar. Toque na carta para virar.' }}</p>
     </div>
-    <button type="button" class="botao" :class="{ invisible: !aberta }" @click="$emit('esconder')">
-      Já vi, esconder
-    </button>
+    <div class="grid">
+      <p v-if="!aberto" class="aviso">Só você pode olhar. Toque no olho.</p>
+      <button v-else type="button" class="barra bg-amarelo! text-tinta! active:bg-papel!" @click="$emit('esconder')">
+        Já vi, esconder
+      </button>
+    </div>
   </section>
 </template>
+
+<style scoped>
+.etapa {
+  /* em pé, o olho passa das bordas da tela */
+  --olho: min(118vw, 60rem);
+  /* o que sobra entre o nome e a barra, com folga para os cílios */
+  --altura: min(0.9 * var(--olho), (87svh - 9.25rem) / 1.17);
+  --palavra: min(0.74 * var(--olho), 1.5 * var(--altura), 100vw - 2 * var(--spacing-margem));
+}
+
+/* altura reservada: o olho fica no mesmo lugar para qualquer nome */
+.nome {
+  display: grid;
+  align-content: center;
+  height: 13svh;
+  font-size: 12.5svh;
+}
+
+.espia {
+  align-self: center;
+  justify-self: center;
+  width: var(--olho);
+  height: var(--altura);
+  /* centraliza mesmo sendo mais largo que a coluna */
+  margin-inline: calc((100% - var(--olho)) / 2);
+  border-radius: 50%;
+}
+
+.segredo {
+  display: grid;
+  grid-template-columns: var(--palavra);
+  grid-template-rows: 1fr auto 1fr;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-weight: 700;
+}
+
+.rotulo {
+  align-self: end;
+  font-size: clamp(1.0625rem, 0.062 * var(--palavra), 2rem);
+}
+
+.palavra {
+  font-size: calc(0.27 * var(--palavra));
+}
+
+.detalhes {
+  padding-top: 0.625rem;
+  font-size: clamp(0.9375rem, 0.047 * var(--palavra), 1.5rem);
+  font-stretch: 78%;
+  line-height: 1.3;
+}
+
+/* mesma altura da barra que entra no lugar */
+.aviso {
+  display: grid;
+  place-items: center;
+  min-height: 5.5rem;
+  padding: 0 var(--spacing-margem) env(safe-area-inset-bottom);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+@media (max-height: 44rem) {
+  .aviso {
+    min-height: 4.5rem;
+  }
+}
+
+@media (max-height: 30rem) {
+  .etapa {
+    --altura: calc((87svh - 7rem) / 1.12);
+  }
+
+  .palavra {
+    font-size: calc(0.22 * var(--palavra));
+  }
+
+  .detalhes {
+    padding-top: 0;
+  }
+
+  .aviso {
+    min-height: 3.75rem;
+  }
+}
+</style>

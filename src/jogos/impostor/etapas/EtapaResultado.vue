@@ -1,55 +1,73 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import Carta from '../../../componentes/Carta.vue'
-import CartaImpostor from '../CartaImpostor.vue'
+import { computed } from 'vue'
+import Letreiro from '../../../componentes/Letreiro.vue'
+import Cabeca from '../Cabeca.vue'
 import type { Rodada } from '../regras'
 
 const { rodada } = defineProps<{ rodada: Rodada }>()
 defineEmits<{ deNovo: []; mudar: [] }>()
 
 const nomes = computed(() => rodada.impostores.map((i) => rodada.jogadores[i]!))
-
-const aberta = ref(false)
-onMounted(() => requestAnimationFrame(() => (aberta.value = true)))
 </script>
 
 <template>
-  <section class="etapa text-center">
-    <div class="grid content-center justify-items-center gap-7">
-      <div class="flex justify-center gap-4" aria-hidden="true">
-        <Carta
-          v-for="nome in nomes"
-          :key="nome"
-          :aberta
-          :class="nomes.length === 1 ? 'w-44' : 'w-36'"
-        >
-          <CartaImpostor />
-        </Carta>
+  <section class="etapa">
+    <div class="grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] deitado:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] deitado:grid-rows-1">
+      <div class="grid grid-cols-[minmax(0,1fr)] content-center gap-4 px-margem py-4 baixo:gap-3 baixo:py-2">
+        <p class="chamada">{{ nomes.length === 1 ? 'O impostor era' : 'Os impostores eram' }}</p>
+        <h1 tabindex="-1" class="text-[34svh] baixo:text-[22svh] deitado:text-[56svh]">
+          <Letreiro :texto="nomes.join(' e ')" :linhas="4" :altura="1.25" />
+        </h1>
       </div>
-      <div>
-        <p class="text-xl text-papel/85">
-          {{ nomes.length === 1 ? 'O impostor era' : 'Os impostores eram' }}
-        </p>
-        <h1 tabindex="-1" class="mt-1 text-5xl wrap-anywhere text-giz">{{ nomes.join(' e ') }}</h1>
+
+      <!-- as cabeças saem de trás da faixa branca, que é do mesmo papel -->
+      <div class="grid grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto]">
+        <div class="cabecas">
+          <div class="absolute inset-x-margem bottom-0 flex h-full max-h-[70vw] justify-center gap-2">
+            <Cabeca v-for="nome in nomes" :key="nome" class="h-full min-w-0 flex-[0_1_auto]" />
+          </div>
+        </div>
+        <dl class="grid grid-cols-[minmax(0,1fr)] gap-3 bg-papel px-margem pt-1 pb-4">
+          <div>
+            <dt class="font-bold">A palavra era</dt>
+            <dd class="mt-1 text-[min(5.5rem,14svh)]"><Letreiro :texto="rodada.palavra" /></dd>
+          </div>
+          <div v-if="rodada.ajuda !== 'nada'">
+            <dt class="font-bold">{{ nomes.length === 1 ? 'O impostor recebeu' : 'Os impostores receberam' }}</dt>
+            <dd class="text-2xl leading-tight font-black text-balance baixo:text-xl">
+              {{ rodada.ajuda === 'parecida' ? rodada.parecida : `Dica: ${rodada.dica}` }}
+            </dd>
+          </div>
+        </dl>
       </div>
-      <dl class="grid w-full max-w-sm gap-3 rounded-2xl bg-papel px-5 py-4 text-tinta">
-        <div>
-          <dt class="text-tinta-fraca">A palavra era</dt>
-          <dd class="font-titulo text-3xl leading-tight">{{ rodada.palavra }}</dd>
-        </div>
-        <div v-if="rodada.ajuda !== 'nada'" class="border-t border-tinta/20 pt-3">
-          <dt class="text-tinta-fraca">
-            {{ nomes.length === 1 ? 'O impostor recebeu' : 'Os impostores receberam' }}
-          </dt>
-          <dd class="text-xl font-bold">
-            {{ rodada.ajuda === 'parecida' ? rodada.parecida : `Dica: ${rodada.dica}` }}
-          </dd>
-        </div>
-      </dl>
     </div>
-    <div class="grid gap-3">
-      <button type="button" class="botao" @click="$emit('deNovo')">Jogar de novo</button>
-      <button type="button" class="botao botao-claro" @click="$emit('mudar')">Mudar configuração</button>
+
+    <div class="sticky bottom-0 grid grid-cols-[minmax(0,1fr)_auto] deitado:grid-cols-2">
+      <button type="button" class="barra mudar" @click="$emit('mudar')">Mudar configuração</button>
+      <button type="button" class="barra px-5!" @click="$emit('deNovo')">Jogar de novo</button>
     </div>
   </section>
 </template>
+
+<style scoped>
+/* ocupam a altura que sobrar */
+.cabecas {
+  position: relative;
+  min-height: 5.5rem;
+}
+
+.mudar {
+  padding-right: 0.5rem;
+  /* a cor da tela para onde ele leva */
+  background: var(--color-amarelo);
+  color: var(--color-tinta);
+  font-size: clamp(1.0625rem, 5vw, 1.375rem);
+  line-height: 1.1;
+  text-align: left;
+}
+
+.mudar:active {
+  background: var(--color-tinta);
+  color: var(--color-papel);
+}
+</style>

@@ -57,13 +57,16 @@ BASE=/jogos/ npm run build
 
 ```
 src/
-  jogos/catalogo.ts       lista dos jogos: a rota e a carta da página inicial saem daqui
+  jogos/catalogo.ts       lista dos jogos: a rota e o cartaz da página inicial saem daqui
   jogos/impostor/
     regras.ts             sorteio da rodada e conteúdo das cartas, sem nada de tela
     usePartida.ts         etapas da partida e o que fica salvo no aparelho
-    etapas/               uma tela por etapa
+    etapas/               uma tela por etapa, cada uma com a sua cor
     temas/                um arquivo de palavras por tema
-  componentes/Carta.vue   a carta que vira, para usar em qualquer jogo
+  componentes/
+    Letreiro.vue          texto que enche a largura da tela, para usar em qualquer jogo
+    Olho.vue              o olho que abre e mostra um segredo
+    useCorDaTela.ts       pinta a tela inteira com uma das cores de estilo.css
   lib/                    sorteio e armazenamento
 ```
 
@@ -80,7 +83,7 @@ Tema novo também precisa entrar em `temas/index.ts`, e o teste confere que são
 
 ### Adicionar um jogo
 
-1. Crie a pasta `src/jogos/nome-do-jogo/` com a tela do jogo e a frente da carta.
+1. Crie a pasta `src/jogos/nome-do-jogo/` com a tela do jogo e a arte do cartaz.
 2. Acrescente um item em `src/jogos/catalogo.ts`.
 
 ## Se um dia precisar de backend

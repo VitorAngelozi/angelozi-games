@@ -1,8 +1,12 @@
-import '@fontsource-variable/bricolage-grotesque/wght.css'
-import '@fontsource/caprasimo/400.css'
+import '@fontsource-variable/anybody/wdth.css'
 import './estilo.css'
 import { createApp } from 'vue'
 import App from './App.vue'
 import { rotas } from './rotas'
 
-createApp(App).use(rotas).mount('#app')
+const abrir = () => createApp(App).use(rotas).mount('#app')
+
+// O cartaz inteiro é medido pela letra: vale esperar um pouco por ela em vez
+// de mostrar tudo com outra e trocar em seguida.
+const limite = new Promise((pronto) => setTimeout(pronto, 1000))
+Promise.race([document.fonts.load('900 1rem "Anybody Variable"'), limite]).then(abrir, abrir)

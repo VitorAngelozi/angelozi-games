@@ -1,64 +1,161 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import Carta from '../componentes/Carta.vue'
+import Letreiro from '../componentes/Letreiro.vue'
+import { useCorDaTela, type Cor } from '../componentes/useCorDaTela'
 import { jogos } from '../jogos/catalogo'
 
-/** Cartas ainda de costas, para a mesa não ficar vazia enquanto há poucos jogos. */
-const emBreve = Math.max(0, 3 - jogos.length)
+/** Papéis à espera dos próximos jogos, para o muro não ficar vazio enquanto há poucos. */
+const papeisLivres: Cor[] = ['rosa', 'verde']
+const emBreve = papeisLivres.slice(0, Math.max(0, 3 - jogos.length))
+
+useCorDaTela('amarelo')
 </script>
 
 <template>
-  <main class="mx-auto flex w-full max-w-5xl flex-col items-center px-5 pt-8 pb-12 sm:pt-12">
-    <h1 class="w-full max-w-md sm:max-w-xl">
-      <span class="sr-only">Angelozi Jogos</span>
-      <!-- letreiro impresso no feltro, em arco como nas mesas de carteado -->
-      <svg viewBox="0 0 400 126" class="block w-full" aria-hidden="true">
-        <path id="arco" d="M14 112Q200 6 386 112" fill="none" />
-        <path d="M8 74Q200 -34 392 74" fill="none" stroke="var(--color-giz)" stroke-width="2" />
-        <path d="M28 123Q200 31 372 123" fill="none" stroke="var(--color-giz)" stroke-width="2" />
-        <text class="font-titulo" font-size="45" fill="var(--color-giz)" text-anchor="middle">
-          <textPath href="#arco" startOffset="50%">Angelozi Jogos</textPath>
-        </text>
-      </svg>
-    </h1>
+  <main class="muro">
+    <h1 class="marca"><Letreiro texto="Angelozi Jogos" /></h1>
 
-    <ul class="mt-6 flex w-full flex-wrap justify-center gap-x-6 gap-y-8 sm:mt-10 sm:gap-x-10">
-      <li v-for="jogo in jogos" :key="jogo.id" class="flex w-full justify-center sm:w-auto">
-        <RouterLink :to="`/${jogo.id}`" class="jogo w-60 rounded-2xl">
-          <Carta aberta><component :is="jogo.carta" /></Carta>
-          <span class="mt-4 block text-center text-lg leading-snug text-balance">
-            <span class="sr-only">Jogar {{ jogo.nome }}. </span>{{ jogo.resumo }}
+    <ul class="cartazes">
+      <li v-for="jogo in jogos" :key="jogo.id" class="grid" :style="{ background: `var(--color-${jogo.cor})` }">
+        <RouterLink :to="`/${jogo.id}`" class="jogo">
+          <span class="arte"><component :is="jogo.cartaz" /></span>
+          <span class="resumo">
+            <span class="block">{{ jogo.resumo }}</span>
+            <span class="block">{{ jogo.jogadores }}</span>
           </span>
+          <span class="barra">Jogar<span class="sr-only"> {{ jogo.nome }}</span></span>
         </RouterLink>
       </li>
-      <li v-for="n in emBreve" :key="n" class="em-breve w-32 sm:w-60">
-        <Carta :aberta="false" />
-        <span class="mt-3 block text-center text-papel/75">Em breve</span>
+      <li v-for="cor in emBreve" :key="cor" class="em-breve" :style="{ background: `var(--color-${cor})` }">
+        <Letreiro texto="Em breve" />
       </li>
     </ul>
   </main>
 </template>
 
 <style scoped>
-.jogo > .carta {
-  rotate: -2deg;
-  transition: transform 180ms ease-out;
+.muro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
 }
 
-.jogo:hover > .carta,
-.jogo:focus-visible > .carta {
-  transform: translateY(-10px);
+.marca {
+  padding: max(1.125rem, env(safe-area-inset-top)) var(--spacing-margem) 1rem;
+  font-size: min(5.5rem, 24svh);
 }
 
-.jogo:active > .carta {
-  transform: translateY(-3px);
+.cartazes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 1fr;
 }
 
-.em-breve > .carta {
-  rotate: 3deg;
+.cartazes > li:first-child {
+  grid-column: 1 / -1;
 }
 
-.em-breve:last-child > .carta {
-  rotate: -4deg;
+.jogo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+}
+
+.jogo:focus-visible {
+  outline-color: var(--color-papel);
+  outline-offset: -6px;
+}
+
+.arte {
+  display: block;
+  padding: 1.25rem var(--spacing-margem) 0;
+}
+
+.resumo {
+  align-self: center;
+  padding: 1rem var(--spacing-margem);
+  font-size: clamp(1.0625rem, 4.8vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+@media (hover: hover) {
+  .jogo:hover {
+    --olhar: -13px;
+  }
+}
+
+.jogo:active .barra {
+  background: var(--color-papel);
+  color: var(--color-tinta);
+}
+
+.em-breve {
+  display: grid;
+  align-items: center;
+  padding: 0.875rem var(--spacing-margem);
+  font-size: 4rem;
+}
+
+@media (min-width: 40rem) {
+  .arte {
+    /* a altura da arte acompanha a largura: cabe entre a marca e a barra */
+    width: min(100%, 0.89 * (100svh - 21rem) + var(--spacing-margem));
+  }
+}
+
+/* deitado ou no computador, os cartazes ficam lado a lado no muro */
+@media (min-width: 40rem) and (min-aspect-ratio: 1/1), (min-width: 64rem) {
+  .cartazes {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    grid-auto-rows: 1fr;
+  }
+
+  .cartazes > li:first-child {
+    grid-area: 1 / 1 / span 2 / 2;
+  }
+
+  .jogo {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+  }
+
+  .arte {
+    align-self: center;
+    width: min(38vw, 0.89 * (100svh - 17rem) + var(--spacing-margem));
+    padding-block: 1.75rem;
+    padding-right: 0;
+  }
+
+  .resumo {
+    align-self: end;
+    padding-block: 1.75rem;
+    font-size: clamp(1.1875rem, 2vw, 1.75rem);
+  }
+
+  .jogo .barra {
+    grid-column: 1 / -1;
+  }
+
+  .em-breve {
+    font-size: 40svh;
+  }
+}
+
+@media (min-width: 40rem) and (max-height: 30rem) {
+  .marca {
+    padding-block: 0.75rem 0.625rem;
+    font-size: 17svh;
+  }
+
+  .arte {
+    width: calc(100svh - 11.5rem);
+    padding-block: 1rem;
+  }
+
+  .resumo {
+    padding-block: 1rem;
+  }
 }
 </style>

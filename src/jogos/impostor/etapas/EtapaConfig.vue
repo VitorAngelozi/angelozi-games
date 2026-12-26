@@ -10,6 +10,8 @@ import {
   type Config,
 } from '../regras'
 import { temas } from '../temas'
+import Rosto from '../Rosto.vue'
+import TituloImpostor from '../TituloImpostor.vue'
 import Opcoes from './Opcoes.vue'
 
 const { config } = defineProps<{ config: Config }>()
@@ -41,7 +43,7 @@ const opcoesAjuda = [
 ] as const
 
 const opcoesTema = [
-  { valor: TEMA_GERAL, nome: 'Geral: tudo misturado', larga: true },
+  { valor: TEMA_GERAL, nome: 'Geral: tudo misturado' },
   ...temas.map((tema) => ({ valor: tema.id, nome: tema.nome })),
 ]
 
@@ -71,99 +73,129 @@ function comecar() {
 
 <template>
   <form class="etapa" novalidate @submit.prevent="comecar">
-    <div class="grid grid-cols-1 content-start gap-9 pt-4">
-      <h1 tabindex="-1" class="text-5xl text-giz">Impostor</h1>
+    <div class="colunas">
+      <h1 tabindex="-1" class="lg:sticky lg:top-8 lg:self-start">
+        <span class="sr-only">Impostor</span>
+        <TituloImpostor formato="faixa" class="lg:hidden" />
+        <TituloImpostor formato="pilha" class="hidden max-h-[calc(100svh-12rem)] lg:block" />
+      </h1>
 
-      <!-- bloco de anotar pontos -->
-      <section class="rounded-2xl bg-papel px-5 pt-4 pb-3 text-tinta shadow-lg" aria-labelledby="titulo-jogadores">
-        <div class="flex items-baseline justify-between">
-          <h2 id="titulo-jogadores" class="text-2xl">Quem vai jogar</h2>
-          <span class="font-bold tabular-nums">{{ config.nomes.length }}</span>
-        </div>
-        <ol class="mt-1">
-          <li v-for="(_, i) in config.nomes" :key="i" class="linha">
-            <span class="w-6 shrink-0 text-right font-bold text-vermelho tabular-nums" aria-hidden="true">{{ i + 1 }}</span>
-            <input
-              ref="campos"
-              v-model="config.nomes[i]"
-              type="text"
-              class="campo"
-              :placeholder="`Jogador ${i + 1}`"
-              :aria-label="`Nome do jogador ${i + 1}`"
-              maxlength="16"
-              autocomplete="off"
-              autocapitalize="words"
-              :enterkeyhint="i + 1 < config.nomes.length ? 'next' : 'done'"
-              @keydown.enter.prevent="aoTeclarEnter(i)"
-            />
-            <button
-              v-if="config.nomes.length > MIN_JOGADORES"
-              type="button"
-              class="size-11 shrink-0 rounded-full text-xl text-tinta-fraca hover:text-vermelho"
-              :aria-label="`Tirar ${config.nomes[i]?.trim() || `Jogador ${i + 1}`}`"
-              @click="config.nomes.splice(i, 1)"
-            >
-              ×
-            </button>
-          </li>
-        </ol>
-        <button
-          v-if="config.nomes.length < MAX_JOGADORES"
-          type="button"
-          class="min-h-12 w-full rounded text-left font-bold text-vermelho"
-          @click="adicionar"
-        >
-          + Adicionar jogador
-        </button>
-      </section>
+      <div class="grid grid-cols-1 gap-10">
+        <section aria-labelledby="titulo-jogadores">
+          <div class="flex items-baseline justify-between">
+            <h2 id="titulo-jogadores" class="titulo">Quem vai jogar</h2>
+            <span class="titulo">{{ config.nomes.length }}</span>
+          </div>
+          <ol>
+            <li v-for="(_, i) in config.nomes" :key="i" class="linha">
+              <input
+                ref="campos"
+                v-model="config.nomes[i]"
+                type="text"
+                class="campo"
+                :placeholder="`Jogador ${i + 1}`"
+                :aria-label="`Nome do jogador ${i + 1}`"
+                maxlength="16"
+                autocomplete="off"
+                autocapitalize="words"
+                :enterkeyhint="i + 1 < config.nomes.length ? 'next' : 'done'"
+                @keydown.enter.prevent="aoTeclarEnter(i)"
+              />
+              <button
+                v-if="config.nomes.length > MIN_JOGADORES"
+                type="button"
+                class="tirar"
+                :aria-label="`Tirar ${config.nomes[i]?.trim() || `Jogador ${i + 1}`}`"
+                @click="config.nomes.splice(i, 1)"
+              >
+                <svg viewBox="0 0 16 16" class="size-4" aria-hidden="true">
+                  <path d="M2 2 14 14M14 2 2 14" stroke="currentColor" stroke-width="3.5" />
+                </svg>
+              </button>
+            </li>
+          </ol>
+          <button
+            v-if="config.nomes.length < MAX_JOGADORES"
+            type="button"
+            class="min-h-14 w-full text-left text-2xl font-black [font-stretch:72%]"
+            @click="adicionar"
+          >
+            <span class="mais">+</span> Adicionar jogador
+          </button>
+        </section>
 
-      <Opcoes v-model="config.impostores" titulo="Impostores" :opcoes="opcoesImpostores" colunas="grid-cols-2">
-        <p v-if="!podeDois" class="mt-2.5 text-papel/80">
-          Para ter 2, junte pelo menos {{ MIN_PARA_DOIS_IMPOSTORES }} jogadores.
-        </p>
-      </Opcoes>
+        <Opcoes v-model="config.impostores" titulo="Impostores" jeito="lado" :opcoes="opcoesImpostores">
+          <template #desenho="{ opcao }">
+            <span class="mb-2 flex gap-1"><Rosto v-for="n in opcao.valor" :key="n" class="h-12" /></span>
+          </template>
+          <p v-if="!podeDois" class="mt-3">
+            Para ter 2, junte pelo menos {{ MIN_PARA_DOIS_IMPOSTORES }} jogadores.
+          </p>
+        </Opcoes>
 
-      <Opcoes v-model="config.ajuda" titulo="O impostor recebe" :opcoes="opcoesAjuda">
-        <label
-          v-if="config.impostores === 2 && config.ajuda !== 'parecida'"
-          class="mt-3 flex min-h-11 cursor-pointer items-center gap-3"
-        >
-          <input v-model="config.seConhecem" type="checkbox" class="size-6 shrink-0 accent-vermelho" />
-          Um impostor sabe quem é o outro
-        </label>
-      </Opcoes>
+        <Opcoes v-model="config.ajuda" titulo="O impostor recebe" jeito="faixas" :opcoes="opcoesAjuda">
+          <label
+            v-if="config.impostores === 2 && config.ajuda !== 'parecida'"
+            class="mt-3 flex min-h-12 items-center gap-3 font-bold"
+          >
+            <input v-model="config.seConhecem" type="checkbox" class="marcar" />
+            Um impostor sabe quem é o outro
+          </label>
+        </Opcoes>
 
-      <Opcoes v-model="config.tema" titulo="Tema" :opcoes="opcoesTema" colunas="grid-cols-2" />
+        <Opcoes v-model="config.tema" titulo="Tema" jeito="soltas" :opcoes="opcoesTema" />
 
-      <Opcoes v-model="config.minutos" titulo="Cronômetro" :opcoes="opcoesMinutos" colunas="grid-cols-4" />
+        <Opcoes v-model="config.minutos" titulo="Cronômetro" jeito="lado" :opcoes="opcoesMinutos" />
+      </div>
     </div>
 
-    <div class="sticky bottom-0 -mx-5 -mb-6 bg-mesa-funda px-5 pt-4 pb-6 shadow-[0_-1px_0_rgb(249_248_243/0.15)]">
-      <p v-if="tentou && problema" role="alert" class="mb-3 font-bold text-giz">{{ problema }}</p>
-      <button type="submit" class="botao">Dar as cartas</button>
+    <div class="sticky bottom-0">
+      <p v-if="tentou && problema" role="alert" class="bg-vermelho px-margem py-3 text-lg leading-snug font-bold">
+        {{ problema }}
+      </p>
+      <button type="submit" class="barra">Dar as cartas</button>
     </div>
   </form>
 </template>
 
 <style scoped>
+.colunas {
+  /* no celular, a opção escolhida vai até a borda da tela */
+  --sangria: var(--spacing-margem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 2rem;
+  padding: 0.5rem var(--spacing-margem) 2.5rem;
+}
+
+@media (min-width: 64rem) {
+  .colunas {
+    --sangria: 1.25rem;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 5rem;
+  }
+}
+
 .linha {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  min-height: 3rem;
-  border-bottom: 1px solid rgb(23 37 77 / 0.18);
+  border-bottom: 3px solid var(--color-tinta);
 }
 
 .campo {
   min-width: 0;
   flex: 1;
-  min-height: 2.75rem;
-  font-size: 1.125rem;
+  min-height: 3.25rem;
+  font-size: 1.625rem;
+  font-weight: 900;
+  font-stretch: 72%;
   background: transparent;
 }
 
 .campo::placeholder {
-  color: var(--color-tinta-fraca);
+  color: var(--color-tinta);
+  font-weight: 500;
   opacity: 1;
 }
 
@@ -172,12 +204,43 @@ function comecar() {
 }
 
 .linha:has(.campo:focus) {
-  border-bottom-color: var(--color-vermelho);
-  box-shadow: 0 1px 0 var(--color-vermelho);
+  background: var(--color-papel);
+  box-shadow: 0 0 0 0.5rem var(--color-papel);
 }
 
-.linha button:focus-visible,
-section > button:focus-visible {
-  outline-color: var(--color-vermelho);
+/* o sinal da fonte some nesta largura */
+.mais {
+  font-size: 1.35em;
+  font-stretch: 150%;
+}
+
+.tirar {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.75rem;
+}
+
+.marcar {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 3px solid var(--color-tinta);
+}
+
+.marcar:checked {
+  background: var(--color-tinta);
+}
+
+.marcar:checked::before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  background: var(--color-amarelo);
+  clip-path: polygon(0 52%, 16% 34%, 38% 56%, 82% 8%, 100% 24%, 40% 92%);
 }
 </style>
