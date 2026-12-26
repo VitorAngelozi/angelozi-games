@@ -85,7 +85,7 @@ const secreta = computed(() => cartaDoJogador(rodada, vez))
 
 .rotulo {
   align-self: end;
-  font-size: clamp(1.0625rem, 0.062 * var(--palavra), 2rem);
+  font-size: min(clamp(1.0625rem, 0.062 * var(--palavra), 2rem), 0.07 * var(--palavra));
 }
 
 .palavra {
@@ -94,7 +94,8 @@ const secreta = computed(() => cartaDoJogador(rodada, vez))
 
 .detalhes {
   padding-top: 0.625rem;
-  font-size: clamp(0.9375rem, 0.047 * var(--palavra), 1.5rem);
+  /* com a letra do aparelho aumentada, cresce só até onde ainda cabe no olho */
+  font-size: min(clamp(0.9375rem, 0.047 * var(--palavra), 1.5rem), 0.057 * var(--palavra));
   font-stretch: 78%;
   line-height: 1.3;
 }

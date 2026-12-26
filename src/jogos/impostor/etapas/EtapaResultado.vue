@@ -27,7 +27,8 @@ const nomes = computed(() => rodada.impostores.map((i) => rodada.jogadores[i]!))
             <Cabeca v-for="nome in nomes" :key="nome" class="h-full min-w-0 flex-[0_1_auto]" />
           </div>
         </div>
-        <dl class="grid grid-cols-[minmax(0,1fr)] gap-3 bg-papel px-margem pt-1 pb-4">
+        <!-- sobe 1px para não abrir uma fresta entre as cabeças e a faixa -->
+        <dl class="relative -mt-px grid grid-cols-[minmax(0,1fr)] gap-3 bg-papel px-margem pt-1 pb-4">
           <div>
             <dt class="font-bold">A palavra era</dt>
             <dd class="mt-1 text-[min(5.5rem,14svh)]"><Letreiro :texto="rodada.palavra" /></dd>
@@ -42,7 +43,7 @@ const nomes = computed(() => rodada.impostores.map((i) => rodada.jogadores[i]!))
       </div>
     </div>
 
-    <div class="sticky bottom-0 grid grid-cols-[minmax(0,1fr)_auto] deitado:grid-cols-2">
+    <div class="sticky bottom-0 grid grid-cols-[minmax(min-content,1fr)_auto] deitado:grid-cols-2">
       <button type="button" class="barra mudar" @click="$emit('mudar')">Mudar configuração</button>
       <button type="button" class="barra px-5!" @click="$emit('deNovo')">Jogar de novo</button>
     </div>

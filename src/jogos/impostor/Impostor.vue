@@ -33,6 +33,25 @@ const CORES: Record<Etapa, Cor> = {
 }
 useCorDaTela(() => CORES[partida.etapa])
 
+// A barra de baixo fica sempre no mesmo lugar: sem esta folga, um toque duplo
+// valeria também para a etapa seguinte e poderia até revelar o impostor.
+const FOLGA_ENTRE_ETAPAS = 500
+let trocouEm = performance.now()
+watch(
+  () => [partida.etapa, partida.vez],
+  () => (trocouEm = performance.now()),
+  { flush: 'sync' },
+)
+
+function segurarToqueRepetido(evento: MouseEvent) {
+  if (!(evento.target as Element).closest('.barra')) return
+  if (performance.now() - trocouEm > FOLGA_ENTRE_ETAPAS) return
+  // recomeça a contagem: toque triplo também não passa
+  trocouEm = performance.now()
+  evento.preventDefault()
+  evento.stopPropagation()
+}
+
 // Cada etapa troca a tela inteira: volta ao topo e leva o foco para o título.
 watch(
   () => [partida.etapa, partida.vez],
@@ -66,7 +85,7 @@ watch(
       </button>
     </header>
 
-    <main ref="tela" class="grid grid-cols-[minmax(0,1fr)]">
+    <main ref="tela" class="grid grid-cols-[minmax(0,1fr)]" @click.capture="segurarToqueRepetido">
       <EtapaConfig v-if="partida.etapa === 'config' || !partida.rodada" :config @comecar="comecar" />
       <EtapaPassar
         v-else-if="partida.etapa === 'passar'"

@@ -74,10 +74,35 @@ useCorDaTela('amarelo')
 .resumo {
   align-self: center;
   padding: 1rem var(--spacing-margem);
-  font-size: clamp(1.0625rem, 4.8vw, 1.5rem);
+  font-size: clamp(0.9375rem, 4.8vw, 1.5rem);
   font-weight: 700;
   line-height: 1.2;
   text-wrap: balance;
+}
+
+.jogo .barra {
+  position: static;
+}
+
+/* celular baixo: tudo encolhe um pouco para o cartaz inteiro, com a barra, caber na tela */
+@media (max-height: 47rem) {
+  .marca {
+    padding-block: max(0.75rem, env(safe-area-inset-top)) 0.625rem;
+    font-size: 10svh;
+  }
+
+  .arte {
+    width: min(100%, 0.918 * (100svh - 15rem) + 2 * var(--spacing-margem));
+    padding-top: 1rem;
+  }
+
+  .resumo {
+    padding-block: 0.625rem;
+  }
+
+  .jogo .barra {
+    min-height: 4rem;
+  }
 }
 
 @media (hover: hover) {
