@@ -1,6 +1,6 @@
 # Angelozi Jogos
 
-Jogos para jogar em turma com um celular só. O primeiro é o **Impostor**.
+Jogos para jogar em turma
 
 É um site estático: roda inteiro no navegador, sem banco de dados e sem servidor de aplicação.
 Depois da primeira visita, funciona até sem internet.
