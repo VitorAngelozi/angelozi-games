@@ -1,0 +1,90 @@
+# Angelozi Jogos
+
+Jogos para jogar em turma com um celular só. O primeiro é o **Impostor**.
+
+É um site estático: roda inteiro no navegador, sem banco de dados e sem servidor de aplicação.
+Depois da primeira visita, funciona até sem internet.
+
+**Feito com** Vue 3, TypeScript, Vite, Tailwind 4 e vue-router.
+
+## Rodar no computador
+
+Precisa do Node 22.12 ou mais novo.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Abre o site em modo de desenvolvimento |
+| `npm test` | Testa o sorteio, as regras e a lista de palavras |
+| `npm run build` | Confere os tipos e gera o site em `dist/` |
+| `npm run preview` | Serve a pasta `dist/` para conferir antes de publicar |
+
+## Publicar no servidor
+
+Rode `npm run build` e copie **o conteúdo** da pasta `dist/` para a pasta pública do domínio,
+incluindo o arquivo oculto `.htaccess`. O servidor não precisa de Node nem de PHP.
+
+Use HTTPS: sem ele, o navegador não ativa o modo offline nem a instalação na tela inicial.
+
+**Apache:** o `.htaccess` já vai pronto. Precisa do `mod_rewrite` ligado e de `AllowOverride All` na pasta.
+
+**Nginx:** coloque no bloco `server` do domínio:
+
+```nginx
+location / {
+    try_files $uri $uri/ /index.html;
+}
+
+location ~* ^/(index\.html|sw\.js|registerSW\.js|manifest\.webmanifest)$ {
+    add_header Cache-Control "no-cache";
+}
+```
+
+**Em subpasta** (`exemplo.com/jogos/`), gere com o endereço dela. No Nginx, ajuste os caminhos acima.
+
+```bash
+BASE=/jogos/ npm run build
+```
+
+## Como está organizado
+
+```
+src/
+  jogos/catalogo.ts       lista dos jogos: a rota e a carta da página inicial saem daqui
+  jogos/impostor/
+    regras.ts             sorteio da rodada e conteúdo das cartas, sem nada de tela
+    usePartida.ts         etapas da partida e o que fica salvo no aparelho
+    etapas/               uma tela por etapa
+    temas/                um arquivo de palavras por tema
+  componentes/Carta.vue   a carta que vira, para usar em qualquer jogo
+  lib/                    sorteio e armazenamento
+```
+
+### Adicionar palavras
+
+Abra o tema em `src/jogos/impostor/temas/` e acrescente uma linha:
+
+```ts
+['Praia', 'Piscina', 'Areia'],  // palavra, palavra parecida, dica para o impostor
+```
+
+Depois rode `npm test`: ele avisa se a palavra já existe no tema ou se a dica entrega a resposta.
+Tema novo também precisa entrar em `temas/index.ts`, e o teste confere que são 20: mude o número lá.
+
+### Adicionar um jogo
+
+1. Crie a pasta `src/jogos/nome-do-jogo/` com a tela do jogo e a frente da carta.
+2. Acrescente um item em `src/jogos/catalogo.ts`.
+
+## Se um dia precisar de backend
+
+Salas online, contas ou ranking pedem servidor. O caminho previsto é **Laravel com o starter kit de
+Vue (Inertia)**: `src/` vai para `resources/js/`, as telas viram páginas Inertia, e `regras.ts` e os
+temas vão junto sem mudança.
