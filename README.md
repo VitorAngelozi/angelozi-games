@@ -63,10 +63,19 @@ src/
     usePartida.ts         etapas da partida e o que fica salvo no aparelho
     etapas/               uma tela por etapa, cada uma com a sua cor
     temas/                um arquivo de palavras por tema
+  jogos/truco/
+    regras.ts             pontos, pedidos, mão de onze e de ferro, sem nada de tela
+    duplas.ts             nome das duplas e a fila de quem espera a vez
+    usePlacar.ts          a partida e o que fica salvo no aparelho
+    useVoz.ts             gritos gravados e o narrador, que é a voz do próprio celular
+    cena/                 os desenhos do bar
+    sons/                 os gritos
   componentes/
     Letreiro.vue          texto que enche a largura da tela, para usar em qualquer jogo
     Olho.vue              o olho que abre e mostra um segredo
     useCorDaTela.ts       pinta a tela inteira com uma das cores de estilo.css
+    useFolgaDeToque.ts    impede que um toque duplo valha também para a tela seguinte
+    useTelaAcesa.ts       não deixa a tela do celular apagar
   lib/                    sorteio e armazenamento
 ```
 
@@ -80,6 +89,12 @@ Abra o tema em `src/jogos/impostor/temas/` e acrescente uma linha:
 
 Depois rode `npm test`: ele avisa se a palavra já existe no tema ou se a dica entrega a resposta.
 Tema novo também precisa entrar em `temas/index.ts`, e o teste confere que são 20: mude o número lá.
+
+### Trocar os gritos do truco
+
+Os arquivos de `src/jogos/truco/sons/` foram gerados com o [Piper](https://github.com/OHF-Voice/piper1-gpl),
+com as vozes cadu, faber e jeff, de domínio público (CC0). Para usar a voz da turma, grave um MP3 curto
+e coloque no lugar com o mesmo nome: `truco.mp3`, `seis.mp3`, `nove.mp3`, `doze.mp3`.
 
 ### Adicionar um jogo
 

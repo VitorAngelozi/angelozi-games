@@ -1,6 +1,15 @@
 import { toValue, watchEffect, type MaybeRefOrGetter } from 'vue'
 
-export type Cor = 'tinta' | 'papel' | 'amarelo' | 'rosa' | 'verde' | 'vermelho'
+export type Cor =
+  | 'tinta'
+  | 'papel'
+  | 'amarelo'
+  | 'rosa'
+  | 'verde'
+  | 'vermelho'
+  | 'azulejo'
+  | 'espuma'
+  | 'placa'
 
 /** Pinta a tela inteira, incluindo a barra do navegador e o que aparece ao puxar a página. */
 export function useCorDaTela(cor: MaybeRefOrGetter<Cor>) {

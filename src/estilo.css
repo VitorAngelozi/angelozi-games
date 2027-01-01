@@ -12,7 +12,15 @@
   --color-rosa: #ff7ab8;
   --color-verde: #3ddc78;
   --color-vermelho: #ff5a38;
+  /* o bar do Truco */
+  --color-azulejo: #1747b4;
+  --color-rejunte: #0f378f;
+  --color-cerveja: #f9a606;
+  --color-espuma: #fff3d4;
+  --color-placa: #d3211a;
+  --color-garrafa: #38160a;
   --font-letra: 'Anybody Variable', 'Arial Narrow', system-ui, sans-serif;
+  --font-placa: 'Shrikhand', 'Arial Black', serif;
   --spacing-margem: max(
     clamp(1rem, 4.5vw, 4rem),
     env(safe-area-inset-left),
