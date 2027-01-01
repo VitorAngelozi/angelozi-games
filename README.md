@@ -76,7 +76,7 @@ src/
     useCorDaTela.ts       pinta a tela inteira com uma das cores de estilo.css
     useFolgaDeToque.ts    impede que um toque duplo valha também para a tela seguinte
     useTelaAcesa.ts       não deixa a tela do celular apagar
-  lib/                    sorteio e armazenamento
+  lib/                    sorteio, armazenamento e a troca automática pela versão nova
 ```
 
 ### Adicionar palavras
