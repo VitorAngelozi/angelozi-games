@@ -1,11 +1,11 @@
 import { embaralhar, inteiroAleatorio, sortear, type Sorteador } from '../../lib/aleatorio'
-import type { Entrada, Tema } from './temas/tipos'
+import { entradasDoTema, escolherEntrada, TEMA_GERAL } from '../../palavras/sorteio'
+import type { Tema } from '../../palavras/tipos'
 
 export const MIN_JOGADORES = 3
 export const MAX_JOGADORES = 20
 export const MIN_PARA_DOIS_IMPOSTORES = 5
 export const MINUTOS = [0, 3, 5, 8] as const
-export const TEMA_GERAL = 'geral'
 
 /**
  * O que o impostor recebe:
@@ -80,28 +80,6 @@ export function problemaNaConfig(config: Config): string | null {
   return null
 }
 
-/**
- * Sorteia uma palavra que ainda não saiu. Quando todas já saíram, libera as
- * palavras do tema de novo, menos a última, para ela não vir duas vezes seguidas.
- */
-export function escolherEntrada(
-  entradas: readonly Entrada[],
-  usadas: readonly string[],
-  sorteador: Sorteador = inteiroAleatorio,
-): { entrada: Entrada; usadas: string[] } {
-  let historico = [...usadas]
-  let livres = entradas.filter(([palavra]) => !historico.includes(palavra))
-  if (livres.length === 0) {
-    const ultima = historico.at(-1)
-    const doTema = new Set(entradas.map(([palavra]) => palavra))
-    historico = historico.filter((palavra) => palavra === ultima || !doTema.has(palavra))
-    livres = entradas.filter(([palavra]) => palavra !== ultima)
-    if (livres.length === 0) livres = [...entradas]
-  }
-  const entrada = sortear(livres, sorteador)
-  return { entrada, usadas: [...historico.filter((p) => p !== entrada[0]), entrada[0]] }
-}
-
 export function criarRodada(
   config: Config,
   temas: readonly Tema[],
@@ -112,8 +90,7 @@ export function criarRodada(
   if (problema) throw new Error(problema)
 
   const tema = temas.find((t) => t.id === config.tema) ?? null
-  const entradas = tema ? tema.palavras : temas.flatMap((t) => t.palavras)
-  const escolha = escolherEntrada(entradas, usadas, sorteador)
+  const escolha = escolherEntrada(entradasDoTema(temas, config.tema), usadas, sorteador)
   let [palavra, parecida] = escolha.entrada
   const dica = escolha.entrada[2]
 

@@ -4,11 +4,11 @@ import {
   cartaDoJogador,
   configPadrao,
   criarRodada,
-  escolherEntrada,
   problemaNaConfig,
   type Config,
 } from './regras'
-import type { Entrada, Tema } from './temas/tipos'
+import { escolherEntrada } from '../../palavras/sorteio'
+import type { Entrada, Tema } from '../../palavras/tipos'
 
 const temas: Tema[] = [
   { id: 'a', nome: 'Tema A', palavras: [['Praia', 'Piscina', 'Areia'], ['Gato', 'Cachorro', 'Bigode']] },

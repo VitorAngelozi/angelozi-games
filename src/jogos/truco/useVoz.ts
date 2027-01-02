@@ -1,5 +1,6 @@
 import { onUnmounted, ref, watch } from 'vue'
 import { duravel } from '../../lib/armazenamento'
+import { criarNarrador } from '../../lib/narrador'
 
 const arquivos = import.meta.glob<string>('./sons/*.mp3', {
   eager: true,
@@ -41,29 +42,12 @@ export function useVoz() {
     sons.set(caminho.slice('./sons/'.length, -'.mp3'.length) as Som, audio)
   }
 
-  const narrador = 'speechSynthesis' in window ? window.speechSynthesis : undefined
-  // a lista de vozes chega depois em vários celulares; pedir já adianta
-  narrador?.getVoices()
-  let destravado = false
+  const narrador = criarNarrador()
   let depois: (() => void) | undefined
-
-  function vozEmPortugues() {
-    const vozes = narrador?.getVoices() ?? []
-    const idioma = (v: SpeechSynthesisVoice) => v.lang.replace('_', '-').toLowerCase()
-    return vozes.find((v) => idioma(v) === 'pt-br') ?? vozes.find((v) => idioma(v).startsWith('pt'))
-  }
-
-  /** O iPhone só deixa falar mais tarde se a primeira fala sair de um toque. */
-  function destravar() {
-    if (destravado || !narrador) return
-    destravado = true
-    narrador.speak(new SpeechSynthesisUtterance(''))
-  }
 
   function calar() {
     depois = undefined
-    // cancelar à toa faz alguns navegadores engolirem a fala seguinte
-    if (narrador?.speaking || narrador?.pending) narrador.cancel()
+    narrador.calar()
     for (const audio of sons.values()) audio.pause()
   }
 
@@ -77,25 +61,14 @@ export function useVoz() {
   }
 
   function falar(texto: string, reserva: Som) {
-    const voz = vozEmPortugues()
-    // sem voz em português, uma estrangeira leria tudo errado
-    if (!narrador || !voz) {
-      tocar(reserva)
-      return
-    }
-    const fala = new SpeechSynthesisUtterance(texto)
-    fala.voice = voz
-    fala.lang = voz.lang.replace('_', '-')
-    fala.rate = 1.08
-    fala.pitch = 1.05
-    narrador.speak(fala)
+    if (!narrador.falar(texto)) tocar(reserva)
   }
 
   /** Narra o placar; com `grito`, espera a mesa terminar de gritar. */
   function narrar(texto: string, reserva: Som, grito?: Som) {
     if (!ligada.value) return
     calar()
-    destravar()
+    narrador.destravar()
     if (!grito) {
       falar(texto, reserva)
       return
@@ -110,7 +83,7 @@ export function useVoz() {
   function gritar(som: Som) {
     if (!ligada.value) return
     calar()
-    destravar()
+    narrador.destravar()
     tocar(som)
   }
 

@@ -19,6 +19,16 @@
   --color-espuma: #fff3d4;
   --color-placa: #d3211a;
   --color-garrafa: #38160a;
+  /* os bilhetes do Quem Sou Eu: papel adesivo, tinta de caneta e o fundo do bloco */
+  --color-caneta: #15101c;
+  --color-caneta-vermelha: #f0301c;
+  --color-chiclete: #ff86c3;
+  --color-lima: #c8f135;
+  --color-ceu: #7ad7ff;
+  --color-menta: #5fe0ae;
+  --color-tangerina: #ffab2e;
+  --color-lilas: #c4a8ff;
+  --color-papelao: #c69255;
   --font-letra: 'Anybody Variable', 'Arial Narrow', system-ui, sans-serif;
   --font-placa: 'Shrikhand', 'Arial Black', serif;
   --spacing-margem: max(

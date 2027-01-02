@@ -10,6 +10,14 @@ export type Cor =
   | 'azulejo'
   | 'espuma'
   | 'placa'
+  | 'caneta'
+  | 'chiclete'
+  | 'lima'
+  | 'ceu'
+  | 'menta'
+  | 'tangerina'
+  | 'lilas'
+  | 'papelao'
 
 /** Pinta a tela inteira, incluindo a barra do navegador e o que aparece ao puxar a página. */
 export function useCorDaTela(cor: MaybeRefOrGetter<Cor>) {

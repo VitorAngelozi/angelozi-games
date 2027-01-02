@@ -8,10 +8,10 @@ const normalizar = (texto: string) =>
 const pedacos = (texto: string) => normalizar(texto).split(/[^a-z0-9]+/).filter((p) => p.length > 3).map((p) => p.slice(0, 4))
 
 describe('temas', () => {
-  it('são 20, com ids e nomes únicos, e passam de 1.000 palavras', () => {
-    expect(temas).toHaveLength(20)
-    expect(new Set(temas.map((t) => t.id)).size).toBe(20)
-    expect(new Set(temas.map((t) => t.nome)).size).toBe(20)
+  it('são 21, com ids e nomes únicos, e passam de 1.000 palavras', () => {
+    expect(temas).toHaveLength(21)
+    expect(new Set(temas.map((t) => t.id)).size).toBe(21)
+    expect(new Set(temas.map((t) => t.nome)).size).toBe(21)
     expect(temas.flatMap((t) => t.palavras).length).toBeGreaterThan(1000)
   })
 

@@ -7,6 +7,7 @@ import { corpo } from './corpo'
 import { cozinha } from './cozinha'
 import { escola } from './escola'
 import { esportes } from './esportes'
+import { famosos } from './famosos'
 import { filmes } from './filmes'
 import { hortifruti } from './hortifruti'
 import { lugares } from './lugares'
@@ -40,6 +41,7 @@ export const temas: readonly Tema[] = [
   natureza,
   filmes,
   personagens,
+  famosos,
   musica,
   brasil,
 ]

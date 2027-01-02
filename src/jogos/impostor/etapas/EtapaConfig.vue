@@ -6,10 +6,10 @@ import {
   MIN_PARA_DOIS_IMPOSTORES,
   MINUTOS,
   problemaNaConfig,
-  TEMA_GERAL,
   type Config,
 } from '../regras'
-import { temas } from '../temas'
+import { temas } from '../../../palavras'
+import { TEMA_GERAL } from '../../../palavras/sorteio'
 import Rosto from '../Rosto.vue'
 import TituloImpostor from '../TituloImpostor.vue'
 import Opcoes from './Opcoes.vue'

@@ -5,11 +5,11 @@ import {
   criarRodada,
   MAX_JOGADORES,
   MINUTOS,
-  TEMA_GERAL,
   type Config,
   type Rodada,
 } from './regras'
-import { temas } from './temas'
+import { temas } from '../../palavras'
+import { TEMA_GERAL } from '../../palavras/sorteio'
 
 export type Etapa = 'config' | 'passar' | 'carta' | 'discussao' | 'resultado'
 

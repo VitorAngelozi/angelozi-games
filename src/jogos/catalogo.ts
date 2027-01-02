@@ -1,6 +1,7 @@
 import type { Component } from 'vue'
 import type { Cor } from '../componentes/useCorDaTela'
 import CartazImpostor from './impostor/CartazImpostor.vue'
+import CartazQuemSouEu from './quem-sou-eu/CartazQuemSouEu.vue'
 import CartazTruco from './truco/CartazTruco.vue'
 
 export interface Jogo {
@@ -28,6 +29,15 @@ export const jogos: readonly Jogo[] = [
     cartaz: CartazImpostor,
     cor: 'vermelho',
     pagina: () => import('./impostor/Impostor.vue'),
+  },
+  {
+    id: 'quem-sou-eu',
+    nome: 'Quem Sou Eu',
+    resumo: 'Celular na testa. A turma dá as dicas.',
+    jogadores: '2 a 20 jogadores',
+    cartaz: CartazQuemSouEu,
+    cor: 'lilas',
+    pagina: () => import('./quem-sou-eu/QuemSouEu.vue'),
   },
   {
     id: 'truco',
